@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>SAP SD 入门</title>
+<script src="https://unpkg.com/hyperframes@latest/dist/hyperframes.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#0f0508;--sd:#f43f5e;--sd-light:#fb7185;--sd-dim:#4c0519;
+    --fi:#3b82f6;--text-primary:#fff1f2;--text-muted:#b8909a;
+    --border:rgba(244,63,94,0.18);--gold:#fbbf24;--green:#22c55e;
+  }
+  body{background:var(--bg);font-family:'Space Grotesk',sans-serif;overflow:hidden}
+  .scene{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:flex;align-items:center;justify-content:center;opacity:0}
+  .clip{opacity:0}
+  .grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(244,63,94,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(244,63,94,0.06) 1px,transparent 1px);background-size:80px 80px}
+  .orb{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none}
+  .tag{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:3px;text-transform:uppercase;padding:5px 16px;border-radius:4px;margin-bottom:20px;display:inline-block;background:rgba(244,63,94,0.15);color:var(--sd)}
+
+  /* S1 Title */
+  #s1{flex-direction:column;text-align:center}
+  .s1-badge{font-family:'Space Mono',monospace;font-size:13px;letter-spacing:4px;color:var(--sd);text-transform:uppercase;padding:6px 20px;border:1px solid rgba(244,63,94,0.4);border-radius:20px;margin-bottom:32px;opacity:0}
+  .s1-title{font-size:120px;font-weight:700;line-height:1;color:var(--text-primary);margin-bottom:12px;opacity:0}
+  .s1-title .sd{color:var(--sd)}
+  .s1-sub{font-size:32px;font-weight:400;color:var(--text-muted);margin-bottom:56px;opacity:0}
+  .s1-pills{display:flex;gap:20px;justify-content:center;opacity:0}
+  .s1-pill{font-size:18px;padding:10px 28px;border-radius:50px;font-weight:600;background:rgba(244,63,94,0.12);border:1px solid var(--sd);color:var(--sd)}
+  .s1-ghost{position:absolute;right:40px;top:50%;font-family:'Space Mono',monospace;font-size:360px;font-weight:700;color:rgba(244,63,94,0.04);pointer-events:none;white-space:nowrap;letter-spacing:-12px;opacity:0}
+
+  /* S2 SD Overview */
+  #s2{flex-direction:column;align-items:flex-start;padding:80px 120px}
+  .heading{font-size:72px;font-weight:700;color:var(--text-primary);line-height:1.1;margin-bottom:16px;opacity:0}
+  .heading span{color:var(--sd)}
+  .desc{font-size:24px;color:var(--text-muted);margin-bottom:60px;max-width:900px;line-height:1.6;opacity:0}
+  .cards{display:flex;gap:28px;opacity:0}
+  .card{width:340px;padding:32px;border:1px solid var(--border);border-radius:16px;background:rgba(244,63,94,0.05);position:relative;overflow:hidden}
+  .card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--sd),transparent)}
+  .card-icon{font-size:40px;margin-bottom:16px}
+  .card-title{font-size:22px;font-weight:600;color:var(--text-primary);margin-bottom:10px}
+  .card-body{font-size:16px;color:var(--text-muted);line-height:1.6}
+
+  /* S3 Sales Documents */
+  #s3{flex-direction:column;align-items:center;padding:60px 120px}
+  .s3-title{font-size:68px;font-weight:700;color:var(--text-primary);margin-bottom:12px;opacity:0}
+  .s3-title span{color:var(--sd)}
+  .s3-sub{font-size:22px;color:var(--text-muted);margin-bottom:50px;opacity:0}
+  .s3-table{width:1500px;border-collapse:collapse;opacity:0}
+  .s3-table thead tr{background:rgba(244,63,94,0.1)}
+  .s3-table th{font-family:'Space Mono',monospace;font-size:13px;letter-spacing:2px;color:var(--sd);padding:14px 20px;text-align:left;border-bottom:1px solid var(--border)}
+  .s3-table td{font-size:17px;color:var(--text-muted);padding:14px 20px;border-bottom:1px solid rgba(244,63,94,0.06)}
+  .s3-table td:first-child{font-family:'Space Mono',monospace;color:var(--sd);font-size:15px}
+  .s3-table td:nth-child(2){color:var(--text-primary);font-weight:500}
+  .s3-table tr{opacity:0}
+
+  /* S4 O2C Flow */
+  #s4{flex-direction:column;align-items:flex-start;padding:60px 120px}
+  .s4-title{font-size:68px;font-weight:700;color:var(--text-primary);margin-bottom:14px;opacity:0}
+  .s4-title span{color:var(--sd)}
+  .s4-sub{font-size:22px;color:var(--text-muted);margin-bottom:50px;opacity:0}
+  .s4-flow{display:flex;align-items:center;gap:0;margin-bottom:50px;opacity:0}
+  .s4-step{display:flex;flex-direction:column;align-items:center;width:200px}
+  .s4-step-num{width:56px;height:56px;border-radius:50%;background:rgba(244,63,94,0.15);border:2px solid var(--sd);display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:20px;font-weight:700;color:var(--sd);margin-bottom:12px}
+  .s4-step-label{font-size:15px;color:var(--text-primary);font-weight:500;text-align:center;line-height:1.4}
+  .s4-arrow{color:var(--sd);font-size:26px;margin:0 6px;padding-bottom:36px;opacity:0.5}
+  .s4-box{width:1600px;padding:24px 36px;background:rgba(244,63,94,0.06);border:1px solid var(--border);border-radius:12px;display:flex;align-items:center;gap:20px;opacity:0}
+  .s4-box-icon{font-size:32px}
+  .s4-box-text{font-size:18px;color:var(--text-muted);line-height:1.5}
+  .s4-box-text b{color:var(--sd)}
+
+  /* S5 Pricing */
+  #s5{flex-direction:column;align-items:flex-start;padding:60px 120px}
+  .s5-title{font-size:68px;font-weight:700;color:var(--text-primary);margin-bottom:14px;opacity:0}
+  .s5-title span{color:var(--sd)}
+  .s5-sub{font-size:22px;color:var(--text-muted);margin-bottom:40px;opacity:0}
+  .s5-conds{display:flex;gap:24px;margin-bottom:40px;opacity:0}
+  .s5-cond{flex:1;padding:24px;border:1px solid var(--border);border-radius:14px;background:rgba(244,63,94,0.04)}
+  .s5-cond-code{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:2px;color:var(--sd);margin-bottom:8px}
+  .s5-cond-title{font-size:19px;font-weight:600;color:var(--text-primary);margin-bottom:6px}
+  .s5-cond-desc{font-size:14px;color:var(--text-muted);line-height:1.5}
+  .s5-formula{width:1600px;padding:28px 40px;background:rgba(244,63,94,0.06);border:1px solid var(--border);border-radius:14px;text-align:center;opacity:0}
+  .s5-formula-label{font-family:'Space Mono',monospace;font-size:13px;letter-spacing:2px;color:var(--sd);margin-bottom:16px}
+  .s5-formula-row{display:flex;align-items:center;justify-content:center;gap:16px;font-size:28px;font-weight:600;color:var(--text-primary)}
+  .s5-formula-row .op{color:var(--text-muted);font-weight:400;font-size:22px}
+  .s5-formula-row .hl{color:var(--sd)}
+
+  /* S6 Shipping */
+  #s6{flex-direction:column;align-items:flex-start;padding:60px 120px}
+  .s6-title{font-size:68px;font-weight:700;color:var(--text-primary);margin-bottom:14px;opacity:0}
+  .s6-title span{color:var(--sd)}
+  .s6-sub{font-size:22px;color:var(--text-muted);margin-bottom:50px;opacity:0}
+  .s6-list{display:flex;flex-direction:column;gap:20px;width:1600px;opacity:0}
+  .s6-item{display:flex;align-items:center;gap:28px;padding:22px 32px;background:rgba(244,63,94,0.04);border:1px solid rgba(244,63,94,0.15);border-radius:12px}
+  .s6-item-num{font-family:'Space Mono',monospace;font-size:24px;font-weight:700;color:var(--sd);min-width:48px}
+  .s6-item-title{font-size:22px;font-weight:600;color:var(--text-primary);min-width:200px}
+  .s6-item-desc{font-size:17px;color:var(--text-muted);line-height:1.5}
+  .s6-item-tcode{margin-left:auto;font-family:'Space Mono',monospace;font-size:13px;padding:4px 14px;border-radius:6px;background:rgba(244,63,94,0.12);color:var(--sd-light);letter-spacing:1px}
+
+  /* S7 Billing Integration */
+  #s7{flex-direction:column;align-items:center;padding:60px 120px}
+  .s7-title{font-size:68px;font-weight:700;color:var(--text-primary);margin-bottom:12px;opacity:0}
+  .s7-title span{color:var(--sd)}
+  .s7-sub{font-size:22px;color:var(--text-muted);margin-bottom:50px;opacity:0}
+  .s7-diagram{position:relative;width:1400px;height:400px;opacity:0}
+  .s7-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:24px 40px;background:rgba(244,63,94,0.12);border:2px solid var(--sd);border-radius:16px;font-size:24px;font-weight:700;color:var(--sd)}
+  .s7-node{position:absolute;padding:16px 28px;border-radius:12px;font-size:18px;font-weight:600;text-align:center}
+  .s7-node.fi{background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.4);color:#60a5fa;top:30px;left:60px}
+  .s7-node.mm{background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.4);color:#34d399;top:30px;right:60px}
+  .s7-node.co{background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.4);color:#fbbf24;bottom:30px;left:60px}
+  .s7-node.pp{background:rgba(168,85,247,0.12);border:1px solid rgba(168,85,247,0.4);color:#c084fc;bottom:30px;right:60px}
+  .s7-line{position:absolute;height:2px;opacity:0.3;background:linear-gradient(90deg,var(--sd),transparent)}
+  .s7-line.l1{top:120px;left:300px;width:400px;transform:rotate(-20deg)}
+  .s7-line.l2{top:120px;right:300px;width:400px;transform:rotate(20deg);left:auto}
+  .s7-line.l3{bottom:120px;left:300px;width:400px;transform:rotate(20deg)}
+  .s7-line.l4{bottom:120px;right:300px;width:400px;transform:rotate(-20deg);left:auto}
+
+  /* S8 Summary */
+  #s8{flex-direction:column;text-align:center}
+  .s8-eyebrow{font-family:'Space Mono',monospace;font-size:13px;letter-spacing:4px;color:var(--gold);text-transform:uppercase;margin-bottom:28px;opacity:0}
+  .s8-title{font-size:100px;font-weight:700;color:var(--text-primary);line-height:1;margin-bottom:12px;opacity:0}
+  .s8-title .sd{color:var(--sd)}
+  .s8-subtitle{font-size:26px;color:var(--text-muted);margin-bottom:60px;opacity:0}
+  .s8-grid{display:flex;gap:28px;justify-content:center;opacity:0}
+  .s8-cell{padding:28px 36px;border-radius:16px;min-width:220px;background:rgba(244,63,94,0.08);border:1px solid rgba(244,63,94,0.25)}
+  .s8-cell-num{font-family:'Space Mono',monospace;font-size:48px;font-weight:700;color:var(--sd)}
+  .s8-cell-label{font-size:15px;color:var(--text-muted);margin-top:6px}
+  .s8-glow{position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(ellipse,rgba(244,63,94,0.08) 0%,transparent 70%);pointer-events:none;opacity:0}
+</style>
+</head>
+<body>
+<div data-composition-id="sd-root" data-start="0" data-width="1920" data-height="1080">
+
+  <!-- S1: Title (0-9s) -->
+  <div id="s1" class="scene clip" data-scene-id="s1-title" data-start="0" data-duration="9">
+    <div class="grid-bg"></div>
+    <div class="orb" style="width:700px;height:700px;background:radial-gradient(circle,rgba(244,63,94,0.1),transparent 70%);top:-200px;left:-200px"></div>
+    <div class="orb" style="width:500px;height:500px;background:radial-gradient(circle,rgba(251,113,133,0.06),transparent 70%);bottom:-100px;right:0"></div>
+    <div class="s1-ghost">SD</div>
+    <div class="s1-badge">SAP MODULE INTRO</div>
+    <div class="s1-title">SAP <span class="sd">SD</span> 入门</div>
+    <div class="s1-sub">Sales &amp; Distribution · 销售与分销模块</div>
+    <div class="s1-pills">
+      <div class="s1-pill">销售 Sales</div>
+      <div class="s1-pill">交货 Shipping</div>
+      <div class="s1-pill">开票 Billing</div>
+    </div>
+  </div>
+
+  <!-- S2: SD Overview (9-18s) -->
+  <div id="s2" class="scene clip" data-scene-id="s2-sd" data-start="9" data-duration="9">
+    <div class="grid-bg"></div>
+    <div class="orb" style="width:800px;height:500px;background:radial-gradient(ellipse,rgba(244,63,94,0.07),transparent 70%);top:-150px;right:-200px"></div>
+    <div class="tag">MODULE — SD</div>
+    <div class="heading"><span>SD</span> 销售与分销</div>
+    <div class="desc">管理从客户询价、报价、销售订单到交货、开票和收款的全流程，是企业营收链路的核心枢纽。</div>
+    <div class="cards">
+      <div class="card"><div class="card-icon">📋</div><div class="card-title">销售支持</div><div class="card-body">询价、报价、销售订单管理，支持多价格策略与客户信用控制。</div></div>
+      <div class="card"><div class="card-icon">🚚</div><div class="card-title">交货与发运</div><div class="card-body">拣配、包装、发货，支持批量交货、分批交货和外向交货单。</div></div>
+      <div class="card"><div class="card-icon">🧾</div><div class="card-title">开票与收款</div><div class="card-body">自动生成开票凭证，集成 FI 自动过账应收账款。</div></div>
+      <div class="card"><div class="card-icon">📊</div><div class="card-title">销售分析</div><div class="card-body">多维度的销售报表与盈利分析，支持按产品/区域/客户钻取。</div></div>
+    </div>
+  </div>
+
+  <!-- S3: Sales Documents (18-27s) -->
+  <div id="s3" class="scene clip" data-scene-id="s3-doc" data-start="18" data-duration="9">
+    <div class="grid-bg"></div>
+    <div class="tag" style="align-self:flex-start">SD — 销售单据</div>
+    <div class="s3-title"><span>销售单据</span> Document Types</div>
+    <div class="s3-sub">SAP SD 使用不同单据类型覆盖销售全生命周期的每个阶段</div>
+    <table class="s3-table">
+      <thead><tr><th>类型</th><th>名称</th><th>用途</th><th>关键T-Code</th></tr></thead>
+      <tbody>
+        <tr class="s3-row"><td>AG</td><td>标准销售订单</td><td>最常用的销售订单类型</td><td>VA01</td></tr>
+        <tr class="s3-row"><td>QT</td><td>报价单</td><td>向客户提供有效报价</td><td>VA21</td></tr>
+        <tr class="s3-row"><td>OR</td><td>销售订单</td><td>客户确认后的正式订单</td><td>VA01</td></tr>
+        <tr class="s3-row"><td>LF</td><td>交货单</td><td>触动物料拣配与发货</td><td>VL01N</td></tr>
+        <tr class="s3-row"><td>F2</td><td>发票</td><td>开具销售发票并过账FI</td><td>VF01</td></tr>
+        <tr class="s3-row"><td>S1</td><td>退货订单</td><td>处理客户退货流程</td><td>VA01</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- S4: O2C Flow (27-36s) -->
+  <div id="s4" class="scene clip" data-scene-id="s4-o2c" data-start="27" data-duration="9">
+    <div class="grid-bg"></div>
+    <div class="tag">SD — O2C 流程</div>
+    <div class="s4-title">Order to <span>Cash</span></div>
+    <div class="s4-sub">O2C 是销售端到端的标准业务流程</div>
+    <div class="s4-flow">
+      <div class="s4-step"><div class="s4-step-num">01</div><div class="s4-step-label">询价 / 报价<br>Inquiry / Quotation</div></div>
+      <div class="s4-arrow">→</div>
+      <div class="s4-step"><div class="s4-step-num">02</div><div class="s4-step-label">销售订单<br>Sales Order</div></div>
+      <div class="s4-arrow">→</div>
+      <div class="s4-step"><div class="s4-step-num">03</div><div class="s4-step-label">交货<br>Delivery</div></div>
+      <div class="s4-arrow">→</div>
+      <div class="s4-step"><div class="s4-step-num">04</div><div class="s4-step-label">拣配发运<br>Picking &amp; PGI</div></div>
+      <div class="s4-arrow">→</div>
+      <div class="s4-step"><div class="s4-step-num">05</div><div class="s4-step-label">开票<br>Billing</div></div>
+      <div class="s4-arrow">→</div>
+      <div class="s4-step"><div class="s4-step-num">06</div><div class="s4-step-label">收款<br>Payment</div></div>
+    </div>
+    <div class="s4-box s4-hl">
+      <div class="s4-box-icon">🔗</div>
+      <div class="s4-box-text">每个步骤自动关联下游：销售订单自动检查<b>可用性（ATP）</b>，交货触发<b>MM 库存扣减</b>，开票自动生成 <b>FI 应收凭证</b>。</div>
+    </div>
+  </div>
+
+  <!-- S5: Pricing (36-45s) -->
+  <div id="s5" class="scene clip" data-scene-id="s5-pricing" data-start="36" data-duration="9">
+    <div class="grid-bg"></div>
+    <div class="tag">SD — 定价</div>
+    <div class="s5-title">定价<span>条件</span>技术</div>
+    <div class="s5-sub">SAP SD 使用条件技术实现灵活的多层次定价策略</div>
+    <div class="s5-conds">
+      <div class="s5-cond s5-row"><div class="s5-cond-code">PR00</div><div class="s5-cond-title">基础价格</div><div class="s5-cond-desc">物料的销售标准单价，在条件记录中维护。</div></div>
+      <div class="s5-cond s5-row"><div class="s5-cond-code">MWST</div><div class="s5-cond-title">税额</div><div class="s5-cond-desc">增值税 / 消费税，自动按税率计算。</div></div>
+      <div class="s5-cond s5-row"><div class="s5-cond-code">PR01</div><div class="s5-cond-title">折扣 / 附加费</div><div class="s5-cond-desc">客户/物料级别的阶梯折扣与附加费。</div></div>
+      <div class="s5-cond s5-row"><div class="s5-cond-code">RB00</div><div class="s5-cond-title">运费</div><div class="s5-cond-desc">基于运输条件的运费计算。</div></div>
+    </div>
+    <div class="s5-formula s5-fm">
+      <div class="s5-formula-label">PRICING PROCEDURE</div>
+      <div class="s5-formula-row">
+        <span class="hl">PR00</span><span class="op">-</span><span>PR01</span><span class="op">+</span><span>RB00</span><span class="op">=</span><span class="hl">净值</span><span class="op">→</span><span>MWST</span><span class="op">=</span><span class="hl">最终价格</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- S6: Shipping (45-54s) -->
+  <div id="s6" class="scene clip" data-scene-id="s6-ship" data-start="45" data-duration="9">
+    <div class="grid-bg"></div>
+    <div class="tag">SD — 交货</div>
+    <div class="s6-title">交货<span>流程</span></div>
+    <div class="s6-sub">从销售订单到货物出库的关键操作链路</div>
+    <div class="s6-list">
+      <div class="s6-item s6-row"><div class="s6-item-num">01</div><div class="s6-item-title">创建交货单</div><div class="s6-item-desc">基于销售订单自动生成外向交货单，锁定库存</div><div class="s6-item-tcode">VL01N</div></div>
+      <div class="s6-item s6-row"><div class="s6-item-num">02</div><div class="s6-item-title">拣配</div><div class="s6-item-desc">生成拣配清单，仓库按单拣货并确认</div><div class="s6-item-tcode">VL02N</div></div>
+      <div class="s6-item s6-row"><div class="s6-item-num">03</div><div class="s6-item-title">包装</div><div class="s6-item-desc">物料装入包装单元，支持多层嵌套包装</div><div class="s6-item-tcode">VL02N</div></div>
+      <div class="s6-item s6-row"><div class="s6-item-num">04</div><div class="s6-item-title">过账发货（PGI）</div><div class="s6-item-desc">出库确认，减少库存，更新 FI 科目</div><div class="s6-item-tcode">VL02N</div></div>
+      <div class="s6-item s6-row"><div class="s6-item-num">05</div><div class="s6-item-title">出具发票</div><div class="s6-item-desc">基于已发货的交货单创建发票凭证</div><div class="s6-item-tcode">VF01</div></div>
+    </div>
+  </div>
+
+  <!-- S7: Integration (54-63s) -->
+  <div id="s7" class="scene clip" data-scene-id="s7-int" data-start="54" data-duration="9">
+    <div class="grid-bg"></div>
+    <div class="tag">SD — 模块集成</div>
+    <div class="s7-title">SD 与<span>周边模块</span></div>
+    <div class="s7-sub">SD 是企业营收链路的集成枢纽</div>
+    <div class="s7-diagram s7-dia">
+      <div class="s7-center">SD 销售分销</div>
+      <div class="s7-node fi">FI 财务会计<br><span style="font-size:13px;opacity:.7">应收 / 收入确认</span></div>
+      <div class="s7-node mm">MM 物料管理<br><span style="font-size:13px;opacity:.7">可用性检查 / ATP</span></div>
+      <div class="s7-node co">CO 管理会计<br><span style="font-size:13px;opacity:.7">销售成本 / PA盈利</span></div>
+      <div class="s7-node pp">PP 生产计划<br><span style="font-size:13px;opacity:.7">按单生产 / MTO</span></div>
+      <div class="s7-line l1"></div><div class="s7-line l2"></div><div class="s7-line l3"></div><div class="s7-line l4"></div>
+    </div>
+  </div>
+
+  <!-- S8: Summary (63-72s) -->
+  <div id="s8" class="scene clip" data-scene-id="s8-summary" data-start="63" data-duration="9">
+    <div class="grid-bg"></div>
+    <div class="s8-glow" id="s8-glow"></div>
+    <div class="s8-eyebrow">COURSE RECAP</div>
+    <div class="s8-title"><span class="sd">SD</span></div>
+    <div class="s8-subtitle">从询价到收款 — 企业营收链路的数字化引擎</div>
+    <div class="s8-grid">
+      <div class="s8-cell"><div class="s8-cell-num">6</div><div class="s8-cell-label">O2C 关键步骤</div></div>
+      <div class="s8-cell"><div class="s8-cell-num">4</div><div class="s8-cell-label">核心定价条件</div></div>
+      <div class="s8-cell"><div class="s8-cell-num">5</div><div class="s8-cell-label">交货操作环节</div></div>
+      <div class="s8-cell"><div class="s8-cell-num">4</div><div class="s8-cell-label">模块集成接口</div></div>
+    </div>
+  </div>
+
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const tl=gsap.timeline({defaults:{ease:'power3.out'}});
+
+  // S1
+  const s1=0;
+  tl.set('#s1',{opacity:1},s1);
+  tl.fromTo('.s1-ghost',{x:60,yPercent:-50,opacity:0},{x:0,yPercent:-50,opacity:1,duration:1.8,ease:'power2.out'},s1);
+  tl.to('.s1-ghost',{x:-24,yPercent:-50,duration:6.5,ease:'sine.inOut',overwrite:'auto'},s1+2);
+  tl.fromTo('.s1-badge',{y:-20,opacity:0},{y:0,opacity:1,duration:.7},s1+.4);
+  tl.fromTo('.s1-title',{y:40,opacity:0},{y:0,opacity:1,duration:.9},s1+.8);
+  tl.fromTo('.s1-sub',{y:24,opacity:0},{y:0,opacity:1,duration:.7},s1+1.3);
+  tl.fromTo('.s1-pills',{y:20,opacity:0},{y:0,opacity:1,duration:.7},s1+1.7);
+  tl.to('#s1',{opacity:0,duration:.6},s1+8.3);
+
+  // S2
+  const s2=9;
+  tl.set('#s2',{opacity:1},s2);
+  tl.fromTo('#s2 .tag',{x:-30,opacity:0},{x:0,opacity:1,duration:.6},s2+.2);
+  tl.fromTo('#s2 .heading',{x:-40,opacity:0},{x:0,opacity:1,duration:.7},s2+.5);
+  tl.fromTo('#s2 .desc',{y:20,opacity:0},{y:0,opacity:1,duration:.7},s2+.9);
+  tl.fromTo('#s2 .cards',{y:30,opacity:0},{y:0,opacity:1,duration:.7},s2+1.3);
+  tl.fromTo('#s2 .card',{y:24,opacity:0},{y:0,opacity:1,duration:.5,stagger:.12},s2+1.4);
+  tl.to('#s2',{opacity:0,duration:.6},s2+8.3);
+
+  // S3
+  const s3=18;
+  tl.set('#s3',{opacity:1},s3);
+  tl.fromTo('#s3 .tag',{x:-30,opacity:0},{x:0,opacity:1,duration:.6},s3+.2);
+  tl.fromTo('.s3-title',{y:-30,opacity:0},{y:0,opacity:1,duration:.7},s3+.5);
+  tl.fromTo('.s3-sub',{y:16,opacity:0},{y:0,opacity:1,duration:.6},s3+.9);
+  tl.fromTo('.s3-table',{opacity:0},{opacity:1,duration:.5},s3+1.2);
+  tl.fromTo('.s3-row',{x:-20,opacity:0},{x:0,opacity:1,duration:.4,stagger:.1},s3+1.4);
+  tl.to('#s3',{opacity:0,duration:.6},s3+8.3);
+
+  // S4
+  const s4=27;
+  tl.set('#s4',{opacity:1},s4);
+  tl.fromTo('#s4 .tag',{x:-30,opacity:0},{x:0,opacity:1,duration:.6},s4+.2);
+  tl.fromTo('.s4-title',{y:-30,opacity:0},{y:0,opacity:1,duration:.7},s4+.5);
+  tl.fromTo('.s4-sub',{y:16,opacity:0},{y:0,opacity:1,duration:.6},s4+.9);
+  tl.fromTo('.s4-flow',{y:24,opacity:0},{y:0,opacity:1,duration:.7},s4+1.2);
+  tl.fromTo('.s4-step',{scale:.85,opacity:0},{scale:1,opacity:1,duration:.4,stagger:.08},s4+1.4);
+  tl.fromTo('.s4-hl',{y:20,opacity:0},{y:0,opacity:1,duration:.6},s4+2.2);
+  tl.to('#s4',{opacity:0,duration:.6},s4+8.3);
+
+  // S5
+  const s5=36;
+  tl.set('#s5',{opacity:1},s5);
+  tl.fromTo('#s5 .tag',{x:-30,opacity:0},{x:0,opacity:1,duration:.6},s5+.2);
+  tl.fromTo('.s5-title',{y:-30,opacity:0},{y:0,opacity:1,duration:.7},s5+.5);
+  tl.fromTo('.s5-sub',{y:16,opacity:0},{y:0,opacity:1,duration:.6},s5+.9);
+  tl.fromTo('.s5-conds',{y:24,opacity:0},{y:0,opacity:1,duration:.6},s5+1.2);
+  tl.fromTo('.s5-row',{y:20,opacity:0},{y:0,opacity:1,duration:.4,stagger:.1},s5+1.4);
+  tl.fromTo('.s5-fm',{y:20,opacity:0,scale:.95},{y:0,opacity:1,scale:1,duration:.7},s5+2.2);
+  tl.to('#s5',{opacity:0,duration:.6},s5+8.3);
+
+  // S6
+  const s6=45;
+  tl.set('#s6',{opacity:1},s6);
+  tl.fromTo('#s6 .tag',{x:-30,opacity:0},{x:0,opacity:1,duration:.6},s6+.2);
+  tl.fromTo('.s6-title',{y:-30,opacity:0},{y:0,opacity:1,duration:.7},s6+.5);
+  tl.fromTo('.s6-sub',{y:16,opacity:0},{y:0,opacity:1,duration:.6},s6+.9);
+  tl.fromTo('.s6-list',{opacity:0},{opacity:1,duration:.4,overwrite:'auto'},s6+1.2);
+  tl.fromTo('.s6-row',{x:-30,opacity:0},{x:0,opacity:1,duration:.5,stagger:.12},s6+1.4);
+  tl.to('#s6',{opacity:0,duration:.6},s6+8.3);
+
+  // S7
+  const s7=54;
+  tl.set('#s7',{opacity:1},s7);
+  tl.fromTo('#s7 .tag',{x:-30,opacity:0},{x:0,opacity:1,duration:.6},s7+.2);
+  tl.fromTo('.s7-title',{y:-30,opacity:0},{y:0,opacity:1,duration:.7},s7+.5);
+  tl.fromTo('.s7-sub',{y:16,opacity:0},{y:0,opacity:1,duration:.6},s7+.9);
+  tl.fromTo('.s7-dia',{scale:.9,opacity:0},{scale:1,opacity:1,duration:.8,ease:'back.out(1.1)'},s7+1.2);
+  tl.fromTo('.s7-node',{y:20,opacity:0},{y:0,opacity:1,duration:.4,stagger:.1},s7+1.6);
+  tl.fromTo('.s7-line',{scaleX:0,opacity:0},{scaleX:1,opacity:.3,duration:.5,stagger:.08},s7+2);
+  tl.to('#s7',{opacity:0,duration:.6},s7+8.3);
+
+  // S8
+  const s8=63;
+  tl.set('#s8',{opacity:1},s8);
+  tl.fromTo('#s8-glow',{scale:.5,opacity:0},{scale:1,opacity:1,duration:1.8,ease:'sine.inOut'},s8+.1);
+  tl.to('#s8-glow',{scale:1.12,duration:3.5,yoyo:true,repeat:2,ease:'sine.inOut',overwrite:'auto'},s8+2);
+  tl.fromTo('.s8-eyebrow',{y:-20,opacity:0},{y:0,opacity:1,duration:.6},s8+.5);
+  tl.fromTo('.s8-title',{scale:.85,opacity:0},{scale:1,opacity:1,duration:1,ease:'back.out(1.2)'},s8+.9);
+  tl.fromTo('.s8-subtitle',{y:20,opacity:0},{y:0,opacity:1,duration:.7},s8+1.6);
+  tl.fromTo('.s8-grid',{y:24,opacity:0},{y:0,opacity:1,duration:.7},s8+2);
+  tl.fromTo('.s8-cell',{y:20,opacity:0},{y:0,opacity:1,duration:.4,stagger:.1},s8+2.2);
+
+  window.__timelines=window.__timelines||{};
+  window.__timelines['sd-root']=tl;
+});
+</script>
+</body>
+</html>
